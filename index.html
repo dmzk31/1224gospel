@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>平安抵家 BINGO</title>
+
+  <title>1224平安抵家邀約任務</title>
 
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
@@ -70,14 +71,16 @@
 <body>
 
   <main class="card">
-    <p>高雄市召會青職福音聚會</p>
+
+    <p>高雄市召會青職邀約行動</p>
 
     <h1>平安抵家</h1>
 
-    <h2>GOSPEL BINGO</h2>
+    <h2>邀約任務</h2>
 
     <p>2026.12.24</p>
-    <p>今晚！我想來點平安</p>
+
+    <p>一起邀人來赴會</p>
 
     <img id="avatar" hidden alt="LINE 頭像">
 
@@ -88,6 +91,7 @@
     </button>
 
     <div id="status">正在初始化 LINE...</div>
+
   </main>
 
   <script>
@@ -108,7 +112,9 @@
         if (liff.isLoggedIn()) {
           await verifyLogin();
         } else {
-          statusBox.textContent = 'LINE 初始化成功，請登入。';
+          statusBox.textContent =
+            'LINE 初始化成功，請登入。';
+
           loginButton.disabled = false;
         }
 
@@ -125,6 +131,7 @@
         } else {
           await verifyLogin();
         }
+
       } catch (error) {
         statusBox.textContent =
           '登入失敗：' + error.message;
@@ -132,10 +139,14 @@
     };
 
     async function verifyLogin() {
+
       loginButton.disabled = true;
-      statusBox.textContent = '正在驗證 LINE 身分...';
+
+      statusBox.textContent =
+        '正在驗證 LINE 身分...';
 
       try {
+
         const idToken = liff.getIDToken();
 
         if (!idToken) {
@@ -144,11 +155,15 @@
 
         const response = await fetch(API_URL, {
           method: 'POST',
+
           headers: {
             'Content-Type': 'text/plain;charset=UTF-8'
           },
+
           credentials: 'omit',
+
           redirect: 'follow',
+
           body: JSON.stringify({
             action: 'login',
             idToken: idToken
@@ -156,7 +171,9 @@
         });
 
         if (!response.ok) {
-          throw new Error('後端 HTTP ' + response.status);
+          throw new Error(
+            '後端 HTTP ' + response.status
+          );
         }
 
         const result = await response.json();
@@ -169,9 +186,12 @@
           result.user.displayName || 'LINE 使用者';
 
         if (result.user.pictureUrl) {
+
           const avatar = document.getElementById('avatar');
+
           avatar.src = result.user.pictureUrl;
           avatar.hidden = false;
+
         }
 
         loginButton.hidden = true;
@@ -182,15 +202,18 @@
           '✓ 使用者身分驗證成功';
 
       } catch (error) {
+
         statusBox.textContent =
           '驗證失敗：' + error.message;
 
         loginButton.disabled = false;
         loginButton.textContent = '重新驗證';
+
       }
     }
 
     initialize();
+
   </script>
 
 </body>
