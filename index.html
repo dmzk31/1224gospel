@@ -1,13 +1,197 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>平安抵家 BINGO</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>平安抵家 BINGO</title>
+
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #faf2df;
+      font-family: sans-serif;
+      text-align: center;
+      color: #354b40;
+    }
+
+    .card {
+      background: #fffdf7;
+      border-radius: 24px;
+      padding: 32px 24px;
+      margin: 60px auto;
+      width: 90%;
+      max-width: 440px;
+      box-shadow: 0 8px 32px #00000012;
+    }
+
+    h1 {
+      color: #d54432;
+      font-size: 38px;
+      letter-spacing: 6px;
+    }
+
+    button {
+      background: #06c755;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 24px;
+      font-size: 18px;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+
+    #status {
+      margin-top: 24px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    #avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  </style>
 </head>
+
 <body>
-    <h1>平安抵家 BINGO</h1>
-    <h2>2026/12/24 青職集中福音聚會</h2>
-    <p>網站建置中</p>
+
+  <main class="card">
+    <p>高雄市召會青職福音聚會</p>
+
+    <h1>平安抵家</h1>
+
+    <h2>GOSPEL BINGO</h2>
+
+    <p>2026.12.24</p>
+    <p>今晚！我想來點平安</p>
+
+    <img id="avatar" hidden alt="LINE 頭像">
+
+    <h3 id="username"></h3>
+
+    <button id="loginButton" disabled>
+      使用 LINE 登入
+    </button>
+
+    <div id="status">正在初始化 LINE...</div>
+  </main>
+
+  <script>
+    const LIFF_ID = '2012848185-W3rVtWAv';
+
+    const API_URL =
+      'https://script.google.com/macros/s/AKfycbzmkYVRBepPB_aojvY-XkBb7sWeE4ESKAwH3waJfMoR4lyZRSQ4c1aZtLfMhtMMzmmuLg/exec';
+
+    const statusBox = document.getElementById('status');
+    const loginButton = document.getElementById('loginButton');
+
+    async function initialize() {
+      try {
+        await liff.init({
+          liffId: LIFF_ID
+        });
+
+        if (liff.isLoggedIn()) {
+          await verifyLogin();
+        } else {
+          statusBox.textContent = 'LINE 初始化成功，請登入。';
+          loginButton.disabled = false;
+        }
+
+      } catch (error) {
+        statusBox.textContent =
+          'LINE 初始化失敗：' + error.message;
+      }
+    }
+
+    loginButton.onclick = async function () {
+      try {
+        if (!liff.isLoggedIn()) {
+          liff.login();
+        } else {
+          await verifyLogin();
+        }
+      } catch (error) {
+        statusBox.textContent =
+          '登入失敗：' + error.message;
+      }
+    };
+
+    async function verifyLogin() {
+      loginButton.disabled = true;
+      statusBox.textContent = '正在驗證 LINE 身分...';
+
+      try {
+        const idToken = liff.getIDToken();
+
+        if (!idToken) {
+          throw new Error('無法取得 LINE 登入憑證');
+        }
+
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=UTF-8'
+          },
+          credentials: 'omit',
+          redirect: 'follow',
+          body: JSON.stringify({
+            action: 'login',
+            idToken: idToken
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error('後端 HTTP ' + response.status);
+        }
+
+        const result = await response.json();
+
+        if (!result.success) {
+          throw new Error(result.message);
+        }
+
+        document.getElementById('username').textContent =
+          result.user.displayName || 'LINE 使用者';
+
+        if (result.user.pictureUrl) {
+          const avatar = document.getElementById('avatar');
+          avatar.src = result.user.pictureUrl;
+          avatar.hidden = false;
+        }
+
+        loginButton.hidden = true;
+
+        statusBox.textContent =
+          '✓ LINE 登入成功\n' +
+          '✓ 後端連線成功\n' +
+          '✓ 使用者身分驗證成功';
+
+      } catch (error) {
+        statusBox.textContent =
+          '驗證失敗：' + error.message;
+
+        loginButton.disabled = false;
+        loginButton.textContent = '重新驗證';
+      }
+    }
+
+    initialize();
+  </script>
+
 </body>
 </html>
