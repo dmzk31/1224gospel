@@ -1,12 +1,12 @@
-import { LIFF_ID, STAGES } from './config.js?v=2.4.0';
-import { ApiClient } from './api-client.js?v=2.4.0';
-import { icon } from './icons.js?v=2.2.0';
+import { LIFF_ID, taskCompletion } from './config.js?v=2.5.0';
+import { ApiClient } from './api-client.js?v=2.5.0';
+import { icon } from './icons.js?v=2.5.0';
 import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
-import { homeView, friendsView, invitationView, friendForm, friendDetail, personActionForm } from './views.js?v=2.4.0';
-import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.4.0';
+import { homeView, friendsView, invitationView, friendForm, friendDetail, taskProgressBar } from './views.js?v=2.5.0';
+import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.5.0';
 import { invitationText, taskText, copyText, shareInvitation } from './share.js?v=2.2.7';
 import { csvString } from './csv.js?v=2.2.0';
-import { challengesView, challengeDetail } from './challenge-views.js?v=2.4.0';
+import { challengesView, challengeDetail } from './challenge-views.js?v=2.5.0';
 import { mountHomeScene, mountBingoScene } from './three-scene.js?v=2.3.0';
 
 const state = { data:null, page:'home', busy:false, syncing:false, initialized:false, admin:null, adminTab:'overview' };
@@ -23,8 +23,8 @@ function showDailyCountdown(){
   const countdown=state.pendingCountdown;
   if(!countdown||$('#modal').open)return;
   state.pendingCountdown=null;
-  const headline=countdown.phase==='before'?'距離平安抵家還有':countdown.phase==='today'?'就是今天，一起抵家':'謝謝你，一起同行';
-  const center=countdown.phase==='before'?`<strong class="countdown-number">${countdown.days}</strong><span>天</span>`:`<strong class="countdown-today">${countdown.phase==='today'?'今天':'平安同行'}</strong>`;
+  const headline=countdown.phase==='before'?'距離平安抵家還有':countdown.phase==='today'?'就是今天，一起抵家':'謝謝你參與任務';
+  const center=countdown.phase==='before'?`<strong class="countdown-number">${countdown.days}</strong><span>天</span>`:`<strong class="countdown-today">${countdown.phase==='today'?'今天':'平安抵家'}</strong>`;
   modal(`<div class="daily-countdown"><p class="eyebrow">每天，為朋友踏出一步</p><h2 id="modalTitle">${headline}</h2><div class="countdown-center">${center}</div><p>${esc(state.data.event.date.replaceAll('-','.'))} · ${esc(state.data.event.meetingTime)} 聚會</p><p class="hint">今天，想與哪位朋友一起抵家？</p><button class="button full" data-dismiss-countdown>開始今天的邀約</button></div>`);
 }
 
@@ -50,13 +50,13 @@ function applyData(data, animate = false) {
   $('#syncLabel').textContent = '已同步 ' + new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}).format(new Date());
   render();
   if (animate && previous && previous.user.userId === data.user.userId) {
-    const gained = ['company','invitation'].find(key => data.lines[key].some(id => !previous.lines[key].includes(id)));
+    const gained = (data.lines.completed||[]).some(id=>!(previous.lines.completed||[]).includes(id));
     if (data.stats.challenges === 9 && previous.stats.challenges < 9) celebrate('9項目標，全體達標！', '謝謝每一位，讓平安抵家。');
-    else if ((data.groupLines||[]).some(id=>!(previous.groupLines||[]).includes(id))) celebrate('團體賓果連線了！','每個人的同行，一起連成祝福。');
-    else if (gained) celebrate({home:'抵家連線完成！',company:'同行連線完成！',invitation:'邀約連線完成！'}[gained], '每一段同行，都值得珍惜。');
+    else if ((data.groupLines||[]).some(id=>!(previous.groupLines||[]).includes(id))) celebrate('團體賓果連線了！','大家的任務進度，一起累積。');
+    else if (gained) celebrate('任務連線完成！', '又完成了一條任務連線。');
     else if (data.stats.challenges > previous.stats.challenges) celebrate('一起達成一項團體目標！', '你的行動，成為全體的祝福。');
     else if (data.personalStats.agreed > previous.personalStats.agreed) celebrate('相約抵家，說好了！', '把這份期待，放在心上。', 'ticket');
-    else if (data.personalStats.invited > previous.personalStats.invited) celebrate('邀你同行，心意送出了！', '把邀請，化成實際的一步。', 'envelope');
+    else if (data.personalStats.invited > previous.personalStats.invited) celebrate('已送出邀請！', '把邀請，化成實際的一步。', 'envelope');
   }
 }
 
@@ -138,7 +138,7 @@ async function initialize() {
 }
 
 async function login() {
-  $('#loginStatus').textContent = '正在開啟你的同行任務…';
+  $('#loginStatus').textContent = '正在開啟你的任務…';
   const result = await api.request('login',{},true);
   applyData(result.data,false); scheduleSync();
   state.entryDate=result.effect?.dailyCountdown?.date||taipeiDate();
@@ -155,7 +155,23 @@ $('#loginButton').addEventListener('click', async () => {
 function showFriend(id) {
   const friend = state.data.friends.find(f=>f.friendId===id); if (!friend) return toast('朋友資料已更新，請重新選擇。');
   modal(friendDetail(friend,state.data.actions.filter(a=>a.friendId===id)));
+  $('#modal').scrollTop=0;
 }
+
+
+function updateTaskDraft(form){
+  const values=Object.fromEntries(new FormData(form));
+  const progress={prayer:Number(values.prayer),care:Number(values.care),invitation:Number(values.invitation),testimony:values.testimony==='true',agreed:values.agreed==='true'};
+  for(const button of form.querySelectorAll('[data-task-count],[data-task-toggle]')){
+    const key=button.dataset.taskCount||button.dataset.taskToggle,done=!!progress[key];
+    button.classList.toggle('is-done',done);button.setAttribute('aria-pressed',String(done));
+  }
+  const completion=taskCompletion(progress);
+  $('#modal [data-task-progress]').innerHTML=taskProgressBar(completion);
+  $('#modal [data-task-caption]').textContent=completion.completed?'已完成':completion.steps+' / 3 項';
+  form.querySelector('[data-task-save-status]').textContent='尚未儲存';
+}
+document.addEventListener('input',event=>{const form=event.target.closest('#progressForm');if(form)updateTaskDraft(form);});
 
 function showNewFriend(position) {
   if (state.data.friends.length >= 9) return toast('九宮格已滿9位，請先整理原有朋友。');
@@ -188,7 +204,7 @@ async function share(friendId,kind = 'invitation') {
 $('#profileButton').addEventListener('click',()=>{
   if (!state.data || state.busy) return;
   const user=state.data.user;
-  modal(`<h2 id="modalTitle" class="modal-content-title">${esc(user.displayName||'我的帳號')}</h2><p class="hint">這張同行卡會跟著你的 LINE 帳號保留。</p><form id="profileForm" class="form"><label>希望怎麼稱呼你？<input name="name" maxlength="30" value="${esc(user.name)}" placeholder="選填"></label>${formErrorHtml}<button class="button" data-write>儲存稱呼</button></form><div class="divider"></div>${user.role==='admin'?'<button class="button secondary full" data-open-admin>進入管理後台</button>':''}<div class="legal-links" style="margin-top:20px"><a href="./privacy.html" target="_blank" rel="noopener">隱私權政策</a><a href="./terms.html" target="_blank" rel="noopener">使用條款</a></div><button class="text-button" data-privacy-request>申請刪除個人資料</button><br><button class="text-button" data-logout>重新登入／切換帳號</button>`);
+  modal(`<h2 id="modalTitle" class="modal-content-title">${esc(user.displayName||'我的帳號')}</h2><p class="hint">你的任務賓果會跟著你的 LINE 帳號保留。</p><form id="profileForm" class="form"><label>希望怎麼稱呼你？<input name="name" maxlength="30" value="${esc(user.name)}" placeholder="選填"></label>${formErrorHtml}<button class="button" data-write>儲存稱呼</button></form><div class="divider"></div>${user.role==='admin'?'<button class="button secondary full" data-open-admin>進入管理後台</button>':''}<div class="legal-links" style="margin-top:20px"><a href="./privacy.html" target="_blank" rel="noopener">隱私權政策</a><a href="./terms.html" target="_blank" rel="noopener">使用條款</a></div><button class="text-button" data-privacy-request>申請刪除個人資料</button><br><button class="text-button" data-logout>重新登入／切換帳號</button>`);
 });
 
 document.addEventListener('click',async event=>{
@@ -203,11 +219,14 @@ document.addEventListener('click',async event=>{
   if (d.editFriend) { const f=state.data.friends.find(f=>f.friendId===d.editFriend); if(f) modal(friendForm(f,f.position)); return; }
   if (d.removeFriend) {
     const f=state.data.friends.find(f=>f.friendId===d.removeFriend);
-    return confirmation('移除這位朋友？','移除「'+f.nickname+'」後，這一格會空出，統計與當前連線會重新計算。歷史行動紀錄會保留。',async()=>{await mutate('friend.remove',{friendId:f.friendId,confirm:true,expectedUpdatedAt:f.updatedAt},'已移除朋友，同行卡已更新。');closeModal();},'確認移除');
+    return confirmation('移除這位朋友？','移除「'+f.nickname+'」後，這一格會空出，統計與當前連線會重新計算。歷史行動紀錄會保留。',async()=>{await mutate('friend.remove',{friendId:f.friendId,confirm:true,expectedUpdatedAt:f.updatedAt},'已移除朋友，任務賓果已更新。');closeModal();},'確認移除');
   }
-  if (d.personAction) {
-    if(['prayer','invitation'].includes(d.personAction))return modal(personActionForm(state.data.friends.find(f=>f.friendId===d.id),d.personAction));
-    return confirmation({care:'見面關心',testimony:'分享見證'}[d.personAction]||'記錄同行行動','請確認已實際完成這項行動。',async()=>{await mutate('friend.action',{friendId:d.id,type:d.personAction},'已儲存。');showFriend(d.id);},'已完成，記錄行動');
+  if(d.taskCount||d.taskToggle){
+    const form=button.closest('#progressForm');if(!form||state.busy)return;
+    const key=d.taskCount||d.taskToggle,input=form.elements.namedItem(key);
+    if(d.taskCount)input.value=String(Math.min(100000,(Number(input.value)||0)+1));
+    else input.value=String(input.value!=='true');
+    updateTaskDraft(form);return;
   }
   if (d.shareFriend) return share(d.shareFriend);
   if ('shareTask' in d) return share(null,'task');
@@ -242,15 +261,16 @@ document.addEventListener('submit',event=>{
     if (form.id==='friendForm') {
       const updating=!!form.dataset.id;
       const payload=updating?{friendId:form.dataset.id,expectedUpdatedAt:form.dataset.updated,...fields}:{position:Number(form.dataset.position),...fields};
-      const result=await mutate(updating?'friend.update':'friend.create',payload,updating?'已儲存朋友資料。':'朋友已加入同行卡。');
+      const result=await mutate(updating?'friend.update':'friend.create',payload,updating?'已儲存朋友資料。':'朋友已加入任務賓果。');
       showFriend(result.effect.friendId);
-    } else if (form.id==='personActionForm') {
-      const count=Number(fields.count);
-      if(!Number.isInteger(count)||count<1||count>100)throw new Error('請填入1至100次。');
-      await mutate('friend.action',{friendId:form.dataset.id,type:form.dataset.type,count},'次數已記錄。');showFriend(form.dataset.id);
     } else if (form.id==='progressForm') {
-      if (!['agreed','arrived'].includes(fields.status) && form.dataset.meal==='yes') fields.meal='unknown';
-      await mutate('friend.update',{friendId:form.dataset.id,expectedUpdatedAt:form.dataset.updated,...fields},'邀約進度已儲存。');closeModal();
+      const payload={friendId:form.dataset.id,expectedUpdatedAt:form.dataset.updated};
+      for(const key of ['prayer','care','invitation']){
+        payload[key]=Number(fields[key]);
+        if(!Number.isInteger(payload[key])||payload[key]<0||payload[key]>100000)throw new Error('次數請填入0至100000的整數。');
+      }
+      payload.testimony=fields.testimony==='true';payload.agreed=fields.agreed==='true';
+      await mutate('friend.progress',payload,'任務進度已儲存。');showFriend(form.dataset.id);
     } else if (form.id==='profileForm') { await mutate('profile.update',fields,'稱呼已儲存。');closeModal(); }
     else if (form.id==='adminEventForm') {
       const settings={...fields,open:fields.open==='true'};

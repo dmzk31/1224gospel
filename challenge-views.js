@@ -1,6 +1,6 @@
-import {icon} from './icons.js?v=2.2.0';
+import {icon} from './icons.js?v=2.5.0';
 import {esc} from './ui.js?v=2.2.0';
-import {BINGO_LINES} from './config.js?v=2.3.0';
+import {BINGO_LINES} from './config.js?v=2.5.0';
 
 const LINE_NAMES=['第一橫排','第二橫排','第三橫排','左直排','中直排','右直排','左上到右下斜線','右上到左下斜線'];
 
@@ -12,7 +12,7 @@ export function groupBoardHtml(data,animations={complete:new Set()}){
 }
 
 export function challengesView(data,animations={complete:new Set()}){
-  return `<div class="page-top"><div><p class="eyebrow">每個人的一步，連成我們的同行</p><h1 class="page-title">團體任務賓果</h1></div>${icon('people')}</div>${groupBoardHtml(data,animations)}<button class="button full" data-page="friends">${icon('people')}我的任務賓果</button><button class="text-button" data-refresh>更新團體進度</button>`;
+  return `<div class="page-top"><div><p class="eyebrow">一起完成團體任務</p><h1 class="page-title">團體任務賓果</h1></div>${icon('people')}</div>${groupBoardHtml(data,animations)}<button class="button full" data-page="friends">${icon('people')}我的任務賓果</button><button class="text-button" data-refresh>更新團體進度</button>`;
 }
 
 export function challengeDetail(card){
