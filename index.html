@@ -1,220 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf4e6">
+  <meta name="description" content="高雄市召會青職邀約行動。這一次，和你一起平安抵家。">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>1224平安抵家邀約任務</title>
-
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: #faf2df;
-      font-family: sans-serif;
-      text-align: center;
-      color: #354b40;
-    }
-
-    .card {
-      background: #fffdf7;
-      border-radius: 24px;
-      padding: 32px 24px;
-      margin: 60px auto;
-      width: 90%;
-      max-width: 440px;
-      box-shadow: 0 8px 32px #00000012;
-    }
-
-    h1 {
-      color: #d54432;
-      font-size: 38px;
-      letter-spacing: 6px;
-    }
-
-    button {
-      background: #06c755;
-      color: white;
-      border: none;
-      border-radius: 12px;
-      padding: 16px 24px;
-      font-size: 18px;
-      width: 100%;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: 0.5;
-    }
-
-    #status {
-      margin-top: 24px;
-      line-height: 1.8;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    #avatar {
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-  </style>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" defer></script>
+  <script type="module" src="./app.js"></script>
 </head>
-
 <body>
-
-  <main class="card">
-
-    <p>高雄市召會青職邀約行動</p>
-
-    <h1>平安抵家</h1>
-
-    <h2>邀約任務</h2>
-
-    <p>2026.12.24</p>
-
-    <p>一起邀人來赴會</p>
-
-    <img id="avatar" hidden alt="LINE 頭像">
-
-    <h3 id="username"></h3>
-
-    <button id="loginButton" disabled>
-      使用 LINE 登入
-    </button>
-
-    <div id="status">正在初始化 LINE...</div>
-
-  </main>
-
-  <script>
-    const LIFF_ID = '2012848185-W3rVtWAv';
-
-    const API_URL =
-      'https://script.google.com/macros/s/AKfycbzmkYVRBepPB_aojvY-XkBb7sWeE4ESKAwH3waJfMoR4lyZRSQ4c1aZtLfMhtMMzmmuLg/exec';
-
-    const statusBox = document.getElementById('status');
-    const loginButton = document.getElementById('loginButton');
-
-    async function initialize() {
-      try {
-        await liff.init({
-          liffId: LIFF_ID
-        });
-
-        if (liff.isLoggedIn()) {
-          await verifyLogin();
-        } else {
-          statusBox.textContent =
-            'LINE 初始化成功，請登入。';
-
-          loginButton.disabled = false;
-        }
-
-      } catch (error) {
-        statusBox.textContent =
-          'LINE 初始化失敗：' + error.message;
-      }
-    }
-
-    loginButton.onclick = async function () {
-      try {
-        if (!liff.isLoggedIn()) {
-          liff.login();
-        } else {
-          await verifyLogin();
-        }
-
-      } catch (error) {
-        statusBox.textContent =
-          '登入失敗：' + error.message;
-      }
-    };
-
-    async function verifyLogin() {
-
-      loginButton.disabled = true;
-
-      statusBox.textContent =
-        '正在驗證 LINE 身分...';
-
-      try {
-
-        const idToken = liff.getIDToken();
-
-        if (!idToken) {
-          throw new Error('無法取得 LINE 登入憑證');
-        }
-
-        const response = await fetch(API_URL, {
-          method: 'POST',
-
-          headers: {
-            'Content-Type': 'text/plain;charset=UTF-8'
-          },
-
-          credentials: 'omit',
-
-          redirect: 'follow',
-
-          body: JSON.stringify({
-            action: 'login',
-            idToken: idToken
-          })
-        });
-
-        if (!response.ok) {
-          throw new Error(
-            '後端 HTTP ' + response.status
-          );
-        }
-
-        const result = await response.json();
-
-        if (!result.success) {
-          throw new Error(result.message);
-        }
-
-        document.getElementById('username').textContent =
-          result.user.displayName || 'LINE 使用者';
-
-        if (result.user.pictureUrl) {
-
-          const avatar = document.getElementById('avatar');
-
-          avatar.src = result.user.pictureUrl;
-          avatar.hidden = false;
-
-        }
-
-        loginButton.hidden = true;
-
-        statusBox.textContent =
-          '✓ LINE 登入成功\n' +
-          '✓ 後端連線成功\n' +
-          '✓ 使用者身分驗證成功';
-
-      } catch (error) {
-
-        statusBox.textContent =
-          '驗證失敗：' + error.message;
-
-        loginButton.disabled = false;
-        loginButton.textContent = '重新驗證';
-
-      }
-    }
-
-    initialize();
-
-  </script>
-
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <div id="loginView" class="login-wrap">
+    <main class="login-card" id="main" tabindex="-1">
+      <img class="bunting" src="./assets/pennants.svg" alt="">
+      <p class="eyebrow">高雄市召會青職邀約行動</p>
+      <h1 class="brand-title">平安抵家</h1>
+      <p class="brand-subtitle">邀約任務</p>
+      <p class="date-mark">2026.12.24</p>
+      <p class="lead">一起邀人來赴會</p>
+      <div class="truck-art" role="img" aria-label="草地上的綠色復古餐車"></div>
+      <button id="loginButton" class="button line-button" disabled>正在準備 LINE 登入…</button>
+      <p id="loginStatus" class="hint" role="status">正在載入，請稍候。</p>
+      <p class="login-fineprint">青職的邀約行動，從一位心中的朋友開始。</p>
+      <div class="legal-links"><a href="./privacy.html">隱私權政策</a><span>·</span><a href="./terms.html">使用條款</a></div>
+    </main>
+  </div>
+  <div id="appView" class="app-shell" hidden>
+    <header class="topbar">
+      <button class="brand-link" data-page="home" aria-label="回到首頁">平安抵家<span>邀約任務</span></button>
+      <div class="topbar-actions"><span id="syncLabel" class="sync-label"></span><button id="profileButton" class="avatar-button" aria-label="我的帳號"></button></div>
+    </header>
+    <div id="offlineBanner" class="notice" hidden>目前離線，恢復連線後請重新整理資料。尚未確認的操作可安全重試。</div>
+    <div id="closedBanner" class="notice" hidden>活動目前暫停回報，仍可查看已儲存的資料。</div>
+    <main id="pageContent" class="page-content" tabindex="-1"></main>
+    <nav class="bottom-nav" aria-label="主要導覽">
+      <button data-page="home"><span data-icon="home"></span><span>首頁</span></button>
+      <button data-page="friends"><span data-icon="people"></span><span>我的同行</span></button>
+      <button data-page="challenges"><span data-icon="target"></span><span>團體目標</span></button>
+      <button data-page="invitation"><span data-icon="envelope"></span><span>邀請卡</span></button>
+    </nav>
+  </div>
+  <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-top"><span class="modal-grip"></span><button id="closeModal" class="icon-button" aria-label="關閉視窗">×</button></div><div id="modalContent"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="celebration" class="celebration" role="status" hidden></div>
+  <noscript>請啟用 JavaScript 以使用邀約任務。<a href="./invite.html">查看聚會資訊</a></noscript>
 </body>
 </html>
