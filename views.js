@@ -16,6 +16,7 @@ export function homeView(data,animations) {
   <div class="event-strip"><span>${icon('clock')}${esc(data.event.date.replaceAll('-','.'))} · ${esc(data.event.meetingTime)} 聚會</span><span>${icon('meal')}${esc(data.event.mealTime)} 一起用餐</span></div>
   <p class="welcome"><b>${esc(data.user.name || data.user.displayName || '親愛的你')}</b>，今天想為誰踏出一步？</p><button class="button full personal-entry" data-page="friends">${icon('people')}我的任務賓果</button>
   <section aria-labelledby="homeGroupTitle"><div class="section-heading"><h2 id="homeGroupTitle">團體任務賓果</h2><button class="text-button" data-page="challenges">查看明細</button></div>${groupBoardHtml(data,animations)}</section>
+  <button class="button outline full" data-share-task>${icon('share')}分享任務圖卡</button>
 `;
 }
 
