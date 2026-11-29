@@ -38,7 +38,7 @@ dialog{border:1px solid #e5decd;border-radius:27px;padding:12px 25px 28px;max-wi
 .task-row.is-done{background:var(--green);border-color:var(--green);color:white}
 .task-action{display:flex;align-items:center;justify-content:flex-start;gap:12px;align-self:stretch;flex:1;min-width:0;min-height:44px;border:0;background:transparent;color:inherit;padding:12px 16px;text-align:left;font-size:1rem;font-weight:600}
 .task-action>.icon{width:23px;height:23px}.task-action>span:not(.task-check){white-space:nowrap}
-.task-check{display:grid;place-items:center;margin-left:auto;width:21px;height:21px;border:1px solid #9cac95;border-radius:50%;color:inherit}.task-check .icon{width:15px;height:15px;visibility:hidden}.is-done>.task-check{border-color:#ffffff9c}.is-done>.task-check .icon{visibility:visible}
+.task-check{display:grid;place-items:center;flex-shrink:0;width:22px;height:22px;border:1.5px solid #9cac95;border-radius:6px;color:inherit}.task-check .icon{width:15px;height:15px;visibility:hidden}.is-done>.task-check{border-color:#ffffff9c}.is-done>.task-check .icon{visibility:visible}
 .task-counter{display:flex!important;flex-shrink:0;align-items:center;gap:7px!important;margin:0 15px 0 0;font-size:.8125rem!important;font-weight:400!important;color:inherit}
 .task-counter input{width:57px;min-height:40px;height:40px;border:1px solid #dce1d4;border-radius:9px;padding:5px;text-align:center;font-size:1rem;font-weight:600;appearance:textfield;color:var(--ink)}.task-counter input::-webkit-inner-spin-button,.task-counter input::-webkit-outer-spin-button{appearance:none;margin:0}
 .task-save-status{margin:0;font-size:.75rem;text-align:right;color:var(--muted)}.task-form>.button{margin-top:0;min-height:52px}.task-form>.form-error:empty{display:none}

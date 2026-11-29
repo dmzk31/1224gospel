@@ -2,7 +2,7 @@ import { LIFF_ID, taskCompletion } from './config.js?v=2.5.0';
 import { ApiClient } from './api-client.js?v=2.5.0';
 import { icon } from './icons.js?v=2.5.0';
 import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
-import { homeView, friendsView, invitationView, friendForm, friendDetail, taskProgressBar } from './views.js?v=2.5.2';
+import { homeView, friendsView, invitationView, friendForm, friendDetail, taskProgressBar } from './views.js?v=2.5.4';
 import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.5.0';
 import { invitationText, taskText, copyText, shareInvitation } from './share.js?v=2.2.7';
 import { csvString } from './csv.js?v=2.2.0';
@@ -163,7 +163,7 @@ function updateTaskDraft(form){
   const values=Object.fromEntries(new FormData(form));
   const progress={prayer:Number(values.prayer),care:Number(values.care),invitation:Number(values.invitation),testimony:values.testimony==='true',agreed:values.agreed==='true'};
   for(const button of form.querySelectorAll('[data-task-count],[data-task-toggle]')){
-    const key=button.dataset.taskCount||button.dataset.taskToggle,done=!!progress[key];
+    const key=button.dataset.taskCount||button.dataset.taskToggle,done=typeof progress[key]==='number'?progress[key]>0:progress[key]===true;
     button.classList.toggle('is-done',done);button.closest('.task-row')?.classList.toggle('is-done',done);button.setAttribute('aria-pressed',String(done));
   }
   const completion=taskCompletion(progress);
@@ -224,7 +224,11 @@ document.addEventListener('click',async event=>{
   if(d.taskCount||d.taskToggle){
     const form=button.closest('#progressForm');if(!form||state.busy)return;
     const key=d.taskCount||d.taskToggle,input=form.elements.namedItem(key);
-    if(d.taskCount)input.value=String(Math.min(100000,(Number(input.value)||0)+1));
+    if(d.taskCount){
+      const count=Number(input.value)||0;
+      if(count>0){input.dataset.previousCount=String(count);input.value='0';}
+      else input.value=String(Math.max(1,Number(input.dataset.previousCount)||0));
+    }
     else if(key==='invitation')input.value=String(Number(input.value)>0?0:Math.max(1,Number(input.dataset.originalCount)||0));
     else input.value=String(input.value!=='true');
     updateTaskDraft(form);return;
