@@ -2,11 +2,11 @@ import { LIFF_ID, STAGES } from './config.js?v=2.3.0';
 import { ApiClient } from './api-client.js?v=2.3.0';
 import { icon } from './icons.js?v=2.2.0';
 import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
-import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.3.0';
-import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.3.0';
+import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.3.1';
+import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.3.1';
 import { invitationText, taskText, copyText, shareInvitation } from './share.js?v=2.2.7';
 import { csvString } from './csv.js?v=2.2.0';
-import { challengesView, challengeDetail } from './challenge-views.js?v=2.3.0';
+import { challengesView, challengeDetail } from './challenge-views.js?v=2.3.1';
 import { mountHomeScene, mountBingoScene } from './three-scene.js?v=2.3.0';
 
 const state = { data:null, page:'home', busy:false, syncing:false, initialized:false, admin:null, adminTab:'overview' };
@@ -242,6 +242,7 @@ document.addEventListener('submit',event=>{
       const result=await mutate(updating?'friend.update':'friend.create',payload,updating?'已儲存朋友資料。':'朋友已加入同行卡。');
       showFriend(result.effect.friendId);
     } else if (form.id==='progressForm') {
+      if (!['agreed','arrived'].includes(fields.status) && form.dataset.meal==='yes') fields.meal='unknown';
       await mutate('friend.update',{friendId:form.dataset.id,expectedUpdatedAt:form.dataset.updated,...fields},'邀約進度已儲存。');closeModal();
     } else if (form.id==='profileForm') { await mutate('profile.update',fields,'稱呼已儲存。');closeModal(); }
     else if (form.id==='adminEventForm') {
