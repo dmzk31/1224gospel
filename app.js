@@ -2,11 +2,11 @@ import { LIFF_ID, STAGES } from './config.js?v=2.2.0';
 import { ApiClient } from './api-client.js?v=2.2.0';
 import { icon } from './icons.js?v=2.2.0';
 import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
-import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.2.3';
-import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.2.3';
+import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.2.4';
+import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.2.4';
 import { invitationText, copyText, shareInvitation } from './share.js?v=2.2.0';
 import { csvString } from './csv.js?v=2.2.0';
-import { challengesView, challengeDetail } from './challenge-views.js?v=2.2.3';
+import { challengesView, challengeDetail } from './challenge-views.js?v=2.2.4';
 
 const state = { data:null, page:'home', busy:false, syncing:false, initialized:false, admin:null, adminTab:'overview' };
 state.cardAnimations = { complete: new Set() };
