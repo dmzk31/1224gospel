@@ -2,11 +2,11 @@ import { LIFF_ID, STAGES } from './config.js?v=2.2.0';
 import { ApiClient } from './api-client.js?v=2.2.0';
 import { icon } from './icons.js?v=2.2.0';
 import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
-import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.2.0';
-import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.2.0';
+import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.2.1';
+import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.2.1';
 import { invitationText, copyText, shareInvitation } from './share.js?v=2.2.0';
 import { csvString } from './csv.js?v=2.2.0';
-import { challengesView, challengeDetail } from './challenge-views.js?v=2.2.0';
+import { challengesView, challengeDetail } from './challenge-views.js?v=2.2.1';
 
 const state = { data:null, page:'home', busy:false, syncing:false, initialized:false, admin:null, adminTab:'overview' };
 state.cardAnimations = { complete: new Set() };
@@ -200,7 +200,7 @@ document.addEventListener('click',async event=>{
     const f=state.data.friends.find(f=>f.friendId===d.removeFriend);
     return confirmation('移除這位朋友？','移除「'+f.nickname+'」後，這一格會空出，統計與當前連線會重新計算。歷史行動紀錄會保留。',async()=>{await mutate('friend.remove',{friendId:f.friendId,confirm:true,expectedUpdatedAt:f.updatedAt},'已移除朋友，同行卡已更新。');closeModal();},'確認移除');
   }
-  if (d.personAction) return confirmation({prayer:'為他禱告',care:'見面關心',phone:'電話邀請',testimony:'分享見證',dinner:'邀請用餐'}[d.personAction]||'記錄同行行動','請依實際完成的行動記錄。個人賓果與團體成果會一起更新。',async()=>{await mutate('friend.action',{friendId:d.id,type:d.personAction},'個人賓果已儲存，團體成果自動更新。');showFriend(d.id);},'已完成，記錄行動');
+  if (d.personAction) return confirmation({prayer:'為他禱告',care:'見面關心',phone:'電話邀請',testimony:'分享見證',dinner:'邀請用餐'}[d.personAction]||'記錄同行行動','請確認已實際完成這項行動。',async()=>{await mutate('friend.action',{friendId:d.id,type:d.personAction},'已儲存。');showFriend(d.id);},'已完成，記錄行動');
   if (d.shareFriend) return share(d.shareFriend);
   if ('share' in d) return share();
   if (d.confirmShare) return confirmation('確認已實際送出','確認已把正式邀請卡送給這位朋友後，才會記錄邀約行動。',async()=>{await mutate('friend.action',{friendId:d.confirmShare,type:'share'},'已記錄邀請行動。');closeModal();},'確認已送出');
