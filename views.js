@@ -1,12 +1,12 @@
 import { STAGES, RELATIONSHIPS, ACTION_LABELS, BINGO_LINES } from './config.js?v=2.2.0';
-import { groupBoardHtml } from './challenge-views.js?v=2.2.1';
+import { groupBoardHtml } from './challenge-views.js?v=2.2.3';
 import { icon } from './icons.js?v=2.2.0';
 import { esc, imageUrl, formatTime, eventDetails, formErrorHtml } from './ui.js?v=2.2.0';
 
 export function statsHtml(stats, admin = false) {
-  const metrics = [['participants','參與青職'],['friends','福音對象紀錄'],['invited','已邀請'],['agreed','已答應'],['arrived','實際赴會']];
+  const metrics = [['participants','參與人數'],['friends','福音對象紀錄'],['invited','已邀請'],['agreed','已答應'],['arrived','實際赴會']];
   if (admin) metrics.push(['meals','確認用餐'],['challenges','目標達標']);
-  return `<div class="stats-grid">${metrics.map(([key,label]) => `<div class="stat"><strong>${Number(stats[key]) || 0}</strong><span>${label}</span></div>`).join('')}</div><p class="records-note">統計為邀約紀錄；不同青職可能邀請同一位朋友，不代表不重複的實際人數。</p>`;
+  return `<div class="stats-grid">${metrics.map(([key,label]) => `<div class="stat"><strong>${Number(stats[key]) || 0}</strong><span>${label}</span></div>`).join('')}</div><p class="records-note">統計為邀約紀錄；不同參與者可能邀請同一位朋友，不代表不重複的實際人數。</p>`;
 }
 
 export function homeView(data,animations) {
@@ -16,8 +16,7 @@ export function homeView(data,animations) {
   <div class="event-strip"><span>${icon('clock')}${esc(data.event.date.replaceAll('-','.'))} · ${esc(data.event.meetingTime)} 聚會</span><span>${icon('meal')}${esc(data.event.mealTime)} 一起用餐</span></div>
   <p class="welcome"><b>${esc(data.user.name || data.user.displayName || '親愛的你')}</b>，今天想為誰踏出一步？</p><button class="button full personal-entry" data-page="friends">${icon('people')}我的任務賓果</button>
   <section aria-labelledby="homeGroupTitle"><div class="section-heading"><h2 id="homeGroupTitle">團體任務賓果</h2><button class="text-button" data-page="challenges">查看明細</button></div>${groupBoardHtml(data,animations)}</section>
-  <div class="section-heading"><h2>一起走過的每一步</h2><button class="text-button" data-refresh aria-label="更新全體成果">更新</button></div>${statsHtml(data.stats)}
-  <div class="section-heading"><h2>剛剛發生的溫暖</h2>${icon('leaf')}</div><section class="card">${data.feed.length ? `<ul class="feed">${data.feed.map(f => `<li>${icon('leaf')}<div><p>${esc(f.text)}</p><time>${esc(formatTime(f.at))}</time></div></li>`).join('')}</ul>` : '<div class="empty-state">第一個溫暖的行動，從你開始。</div>'}</section>`;
+`;
 }
 
 export function friendsView(data) {
