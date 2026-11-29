@@ -1,14 +1,14 @@
-import { LIFF_ID, STAGES } from './config.js';
-import { ApiClient } from './api-client.js';
-import { icon } from './icons.js';
-import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js';
-import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js';
-import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js';
-import { invitationText, copyText, shareInvitation } from './share.js';
-import { csvString } from './csv.js';
-import { challengesView, challengeDetail } from './challenge-views.js';
+import { LIFF_ID, STAGES } from './config.js?v=2.2.0';
+import { ApiClient } from './api-client.js?v=2.2.0';
+import { icon } from './icons.js?v=2.2.0';
+import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
+import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.2.0';
+import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.2.0';
+import { invitationText, copyText, shareInvitation } from './share.js?v=2.2.0';
+import { csvString } from './csv.js?v=2.2.0';
+import { challengesView, challengeDetail } from './challenge-views.js?v=2.2.0';
 
-const state = { data:null, page:'home', busy:false, syncing:false, initialized:false, admin:null, adminTab:'overview', returnToChallenge:null };
+const state = { data:null, page:'home', busy:false, syncing:false, initialized:false, admin:null, adminTab:'overview' };
 state.cardAnimations = { complete: new Set() };
 const api = new ApiClient(() => window.liff?.getIDToken());
 let pollTimer;
@@ -50,6 +50,7 @@ function applyData(data, animate = false) {
   if (animate && previous && previous.user.userId === data.user.userId) {
     const gained = ['home','company','invitation'].find(key => data.lines[key].some(id => !previous.lines[key].includes(id)));
     if (data.stats.challenges === 9 && previous.stats.challenges < 9) celebrate('9項目標，全體達標！', '謝謝每一位，讓平安抵家。');
+    else if ((data.groupLines||[]).some(id=>!(previous.groupLines||[]).includes(id))) celebrate('團體賓果連線了！','每個人的同行，一起連成祝福。');
     else if (gained) celebrate({home:'抵家連線完成！',company:'同行連線完成！',invitation:'邀約連線完成！'}[gained], '每一段同行，都值得珍惜。');
     else if (data.stats.challenges > previous.stats.challenges) celebrate('一起達成一項團體目標！', '你的行動，成為全體的祝福。');
     else if (data.personalStats.arrived > previous.personalStats.arrived) celebrate('平安抵家，歡迎你！', '謝謝你陪朋友一起赴會。', 'home');
@@ -68,12 +69,7 @@ function render() {
 }
 
 function disableWrites(busy) {
-  document.querySelectorAll('[data-write]').forEach(button => {
-    // Keep the empty-friend completion button disabled independently of busy state.
-    const form = button.closest('#challengeForm');
-    const card = form && state.data?.challenges.find(c => c.challengeId === form.dataset.id);
-    button.disabled = busy || (form && !state.data.friends.some(f => !(card?.countedFriendIds || []).includes(f.friendId)));
-  });
+  document.querySelectorAll('[data-write]').forEach(button => { button.disabled = busy; });
   $('#closeModal').disabled = busy;
   $('#modal').setAttribute('aria-busy',String(busy));
 }
@@ -95,7 +91,7 @@ async function run(task) {
 async function mutate(action,payload,message) {
   const result = await api.request(action,payload,true);
   applyData(result.data,true);
-  if (message) toast(result.effect?.alreadyCompleted ? '這項目標已由全體累積達標，已同步最新狀態。' : result.effect?.alreadyCounted ? '這位朋友已計入這張卡，不會重複累積。' : result.effect?.contributed ? `已累積1筆，目前 ${result.effect.progress} / ${result.effect.target} 筆。${result.effect.completed ? '全體達標！' : ''}` : message);
+  if (message) toast(message);
   return result;
 }
 
@@ -157,12 +153,12 @@ function showFriend(id) {
   modal(friendDetail(friend,state.data.actions.filter(a=>a.friendId===id)));
 }
 
-function showNewFriend(position,cardId = null) {
+function showNewFriend(position) {
   if (state.data.friends.length >= 9) return toast('九宮格已滿9位，請先整理原有朋友。');
-  state.returnToChallenge = cardId; modal(friendForm(null,position));
+  modal(friendForm(null,position));
 }
 
-function showChallenge(id) { const card=state.data.challenges.find(c=>c.challengeId===id); if (card) modal(challengeDetail(card,state.data.friends)); }
+function showChallenge(id) { const card=state.data.challenges.find(c=>c.challengeId===id); if (card) modal(challengeDetail(card)); }
 
 function confirmation(title,copy,task,label = '確認') {
   modal(`<h2 id="modalTitle" class="modal-content-title">${esc(title)}</h2><p>${esc(copy)}</p>${formErrorHtml}<button id="confirmAction" class="button full" data-write>${esc(label)}</button>`);
@@ -194,6 +190,7 @@ document.addEventListener('click',async event=>{
   const button=event.target.closest('button,a'); if (!button || button.disabled || !state.data) return;
   const d=button.dataset;
   if('dismissCountdown' in d)return closeModal();
+  if('openPersonal' in d){closeModal();return navigate('friends');}
   if (d.page) return navigate(d.page);
   if ('refresh' in d) return sync(true);
   if (d.friend) return showFriend(d.friend);
@@ -203,7 +200,7 @@ document.addEventListener('click',async event=>{
     const f=state.data.friends.find(f=>f.friendId===d.removeFriend);
     return confirmation('移除這位朋友？','移除「'+f.nickname+'」後，這一格會空出，統計與當前連線會重新計算。歷史行動紀錄會保留。',async()=>{await mutate('friend.remove',{friendId:f.friendId,confirm:true,expectedUpdatedAt:f.updatedAt},'已移除朋友，同行卡已更新。');closeModal();},'確認移除');
   }
-  if (d.personAction) return confirmation(d.personAction==='prayer'?'為他禱告':'關心朋友','請確認已實際完成這個行動。這會新增一筆紀錄，不會把朋友標示為已答應。',async()=>{await mutate('friend.action',{friendId:d.id,type:d.personAction},'已記錄這一步同行。');showFriend(d.id);},'已完成，記錄行動');
+  if (d.personAction) return confirmation({prayer:'為他禱告',care:'見面關心',phone:'電話邀請',testimony:'分享見證',dinner:'邀請用餐'}[d.personAction]||'記錄同行行動','請依實際完成的行動記錄。個人賓果與團體成果會一起更新。',async()=>{await mutate('friend.action',{friendId:d.id,type:d.personAction},'個人賓果已儲存，團體成果自動更新。');showFriend(d.id);},'已完成，記錄行動');
   if (d.shareFriend) return share(d.shareFriend);
   if ('share' in d) return share();
   if (d.confirmShare) return confirmation('確認已實際送出','確認已把正式邀請卡送給這位朋友後，才會記錄邀約行動。',async()=>{await mutate('friend.action',{friendId:d.confirmShare,type:'share'},'已記錄邀請行動。');closeModal();},'確認已送出');
@@ -213,7 +210,6 @@ document.addEventListener('click',async event=>{
     const card=state.data.challenges.find(c=>c.challengeId===d.challenge);
     return showChallenge(card.challengeId);
   }
-  if (d.addForChallenge) return showNewFriend(Array.from({length:9},(_,i)=>i).find(i=>!state.data.friends.some(f=>f.position===i)),d.addForChallenge);
   if ('privacyRequest' in d) return confirmation('申請刪除個人資料','管理員會收到申請並核對處理。處理後會清除姓名、頭像、朋友暱稱及備註，保留匿名的行動與管理紀錄。',async()=>{await mutate('privacy.request',{confirm:true},'已送出資料刪除申請。');closeModal();},'確認申請');
   if ('logout' in d) { window.liff.logout(); location.reload(); return; }
   if ('openAdmin' in d) { closeModal(); return navigate('admin'); }
@@ -222,7 +218,6 @@ document.addEventListener('click',async event=>{
   if (d.adminCard) return modal(adminCardForm(state.admin.challenges.find(c=>c.challengeId===d.adminCard),state.admin.revision));
   if ('adminExport' in d) return exportStats();
   if (d.viewContributions) return loadContributionPage(d.viewContributions,Number(d.offset||0));
-  if (d.revokeLog) return modal(`<h2 id="modalTitle" class="modal-content-title">撤回這筆累積回報？</h2><p>原始紀錄會保留並標示撤回。累積數會重新計算；若低於目標，任務會回到進行中。</p><form id="revokeForm" class="form" data-id="${esc(d.revokeLog)}" data-revision="${Number(d.revision)}"><label>修正原因<input name="reason" required maxlength="120"></label>${formErrorHtml}<button class="button danger" type="submit" data-write>確認撤回這筆紀錄</button></form>`);
   if (d.purgeTest || d.deleteUser) {
     const target=d.purgeTest||d.deleteUser, action=d.purgeTest?'admin.purgeTestUser':'admin.deleteUserData';
     return modal(`<h2 id="modalTitle" class="modal-content-title">確認清理指定帳號資料</h2><p>這會匿名化指定帳號及其朋友的個人資料，保留匿名紀錄。此操作無法由介面復原。</p><p class="hint">請輸入完整使用者識別碼確認：<br><code>${esc(target)}</code></p><form id="purgeForm" class="form" data-revision="${state.admin.revision}" data-id="${esc(target)}" data-action="${action}"><label>確認識別碼<input name="confirmation" required autocomplete="off"></label>${formErrorHtml}<button class="button danger" type="submit" data-write>確認清理這個帳號</button></form>`);
@@ -238,12 +233,9 @@ document.addEventListener('submit',event=>{
       const updating=!!form.dataset.id;
       const payload=updating?{friendId:form.dataset.id,expectedUpdatedAt:form.dataset.updated,...fields}:{position:Number(form.dataset.position),...fields};
       const result=await mutate(updating?'friend.update':'friend.create',payload,updating?'已儲存朋友資料。':'朋友已加入同行卡。');
-      const returnCard=state.returnToChallenge; state.returnToChallenge=null;
-      if(returnCard) showChallenge(returnCard); else showFriend(result.effect.friendId);
+      showFriend(result.effect.friendId);
     } else if (form.id==='progressForm') {
       await mutate('friend.update',{friendId:form.dataset.id,expectedUpdatedAt:form.dataset.updated,...fields},'邀約進度已儲存。');closeModal();
-    } else if (form.id==='challengeForm') {
-      await mutate('challenge.complete',{challengeId:form.dataset.id,friendId:fields.friendId,confirm:true},'個人行動與全體目標已同步更新。');closeModal();
     } else if (form.id==='profileForm') { await mutate('profile.update',fields,'稱呼已儲存。');closeModal(); }
     else if (form.id==='adminEventForm') {
       const settings={...fields,open:fields.open==='true'};
@@ -252,8 +244,6 @@ document.addEventListener('submit',event=>{
       await adminSave('admin.user',{targetUserId:form.dataset.id,...fields,isTest:fields.isTest==='true',confirm:true},Number(form.dataset.revision));closeModal();
     } else if (form.id==='adminCardForm') {
       await adminSave('admin.challenge',{challengeId:form.dataset.id,...fields,target:Number(fields.target),confirm:true},Number(form.dataset.revision));closeModal();
-    } else if (form.id==='revokeForm') {
-      await adminSave('admin.revokeContribution',{logId:form.dataset.id,reason:fields.reason,confirm:true},Number(form.dataset.revision));closeModal();
     } else if (form.id==='purgeForm') {
       await adminSave(form.dataset.action,{targetUserId:form.dataset.id,confirmation:fields.confirmation},Number(form.dataset.revision));closeModal();
     } else if (form.classList.contains('checkin-form')) {

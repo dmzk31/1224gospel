@@ -1,6 +1,6 @@
-import { API_URL, DEFAULT_EVENT } from './config.js';
-import { eventDetails, esc } from './ui.js';
-import { copyText, invitationText } from './share.js';
+import { API_URL, DEFAULT_EVENT } from './config.js?v=2.2.0';
+import { eventDetails, esc } from './ui.js?v=2.2.0';
+import { copyText, invitationText } from './share.js?v=2.2.0';
 let event = DEFAULT_EVENT;
 document.querySelector('#publicCopy').addEventListener('click',async()=>{
   try { await copyText(invitationText(event)); document.querySelector('#publicStatus').textContent='聚會資訊已複製，歡迎分享給朋友。'; }

@@ -1,4 +1,4 @@
-import { API_URL, APP_VERSION } from './config.js';
+import { API_URL, APP_VERSION } from './config.js?v=2.2.0';
 
 export class ApiError extends Error {
   constructor(message, code, retryable = false) { super(message); this.code = code; this.retryable = retryable; }

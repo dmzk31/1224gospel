@@ -1,4 +1,4 @@
-import { PUBLIC_ROOT } from './config.js';
+import { PUBLIC_ROOT } from './config.js?v=2.2.0';
 
 export function invitationText(event) {
   return `${event.title}\n${event.theme}\n\n${event.date.replaceAll('-','/')}\n${event.mealTime} 用餐｜${event.meetingTime} 開始聚會\n${event.location}\n\n${event.tagline}\n${PUBLIC_ROOT}invite.html`;
