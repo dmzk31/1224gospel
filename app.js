@@ -2,12 +2,12 @@ import { LIFF_ID, taskCompletion } from './config.js?v=2.5.0';
 import { ApiClient } from './api-client.js?v=2.5.0';
 import { icon } from './icons.js?v=2.5.0';
 import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
-import { homeView, friendsView, invitationView, friendForm, friendDetail, taskProgressBar } from './views.js?v=2.5.1';
+import { homeView, friendsView, invitationView, friendForm, friendDetail, taskProgressBar } from './views.js?v=2.5.2';
 import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.5.0';
 import { invitationText, taskText, copyText, shareInvitation } from './share.js?v=2.2.7';
 import { csvString } from './csv.js?v=2.2.0';
 import { challengesView, challengeDetail } from './challenge-views.js?v=2.5.0';
-import { mountBingoScene } from './three-scene.js?v=2.3.0';
+import { mountBingoScene } from './three-scene.js?v=2.5.2';
 
 const state = { data:null, page:'home', busy:false, syncing:false, initialized:false, admin:null, adminTab:'overview' };
 state.cardAnimations = { complete: new Set() };
@@ -225,6 +225,7 @@ document.addEventListener('click',async event=>{
     const form=button.closest('#progressForm');if(!form||state.busy)return;
     const key=d.taskCount||d.taskToggle,input=form.elements.namedItem(key);
     if(d.taskCount)input.value=String(Math.min(100000,(Number(input.value)||0)+1));
+    else if(key==='invitation')input.value=String(Number(input.value)>0?0:Math.max(1,Number(input.dataset.originalCount)||0));
     else input.value=String(input.value!=='true');
     updateTaskDraft(form);return;
   }

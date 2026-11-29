@@ -23,6 +23,20 @@ dialog{border:1px solid #e5decd;border-radius:27px;padding:12px 25px 28px;max-wi
 /* Fixed-view Three.js decoration; HTML retains every label and interaction. */
 .truck-art{position:relative}.three-canvas{display:block;width:100%;height:100%;pointer-events:none;touch-action:auto}.truck-art.three-ready{background-image:none;mix-blend-mode:normal}.truck-art>.three-canvas{position:absolute;inset:0}.challenge-grid,.board{position:relative;isolation:isolate}.challenge-grid>.three-canvas,.board>.three-canvas{position:absolute;inset:0;z-index:0}.challenge-grid>button,.board>button{position:relative;z-index:1;box-shadow:0 4px 0 #b9c5aa,0 7px 12px #51633b12}.three-grid-ready>button{background:transparent!important;border-color:transparent;box-shadow:none}.challenge-tile.completed,.friend-tile.completed{box-shadow:0 4px 0 #99b382,0 7px 15px #54754326}.three-grid-ready>button:focus-visible{outline:3px solid var(--green);outline-offset:-4px}.personal-stats{grid-template-columns:repeat(3,1fr)}.line-achievements{grid-template-columns:repeat(2,1fr)}
 
+/* The CSS palette is also read by Three.js so each position keeps its color. */
+.board>button:nth-of-type(1),.challenge-grid>button:nth-of-type(1){--tile-color:#f4dfa0}
+.board>button:nth-of-type(2),.challenge-grid>button:nth-of-type(2){--tile-color:#f3c6a5}
+.board>button:nth-of-type(3),.challenge-grid>button:nth-of-type(3){--tile-color:#e9afac}
+.board>button:nth-of-type(4),.challenge-grid>button:nth-of-type(4){--tile-color:#e6bbcf}
+.board>button:nth-of-type(5),.challenge-grid>button:nth-of-type(5){--tile-color:#ccc1e5}
+.board>button:nth-of-type(6),.challenge-grid>button:nth-of-type(6){--tile-color:#b6cce7}
+.board>button:nth-of-type(7),.challenge-grid>button:nth-of-type(7){--tile-color:#aed8dc}
+.board>button:nth-of-type(8),.challenge-grid>button:nth-of-type(8){--tile-color:#bbd9bb}
+.board>button:nth-of-type(9),.challenge-grid>button:nth-of-type(9){--tile-color:#d8dba9}
+.board>.friend-tile,.challenge-grid>.challenge-tile{background:var(--tile-color)}
+.board>.friend-tile.empty{color:var(--ink)}.board>.friend-tile.empty>.icon{color:var(--green)}.board>.friend-tile .tile-status{color:#53634f}
+.challenge-tile.completed:after{content:'✓';position:absolute;top:5px;right:5px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--green);color:white;font-size:12px;font-weight:700;line-height:1}
+
 /* Personal tasks: one saved state, five actions, three distinct steps. */
 .personal-board{max-width:540px;margin:0 auto}.personal-line-total{display:flex;align-items:center;justify-content:center;gap:10px;margin:24px 0;font-size:1.05rem;color:var(--green)}.personal-line-total strong{font-size:1.55rem}.task-progress{display:flex;gap:4px;width:100%;height:7px;min-height:7px}.task-progress>span{flex:1;background:#dce1d2;border-radius:8px}.task-progress>span.filled{background:var(--green)}.friend-tile .task-progress{width:78%;margin:3px 0}.friend-tile.completed{background:#deead3;border-color:#aabe99}.friend-tile.completed>.icon{color:var(--green)}.friend-heading{min-width:0;flex:1}.friend-name-row{display:flex;align-items:center;gap:5px}.friend-name-row .edit-friend{flex-shrink:0;display:grid;place-items:center;color:var(--green)}.edit-friend .icon{width:20px;height:20px}.friend-heading .task-progress{margin-top:10px}.task-progress-caption{font-size:.75rem;color:var(--muted)}
 .friend-relationship{margin-left:auto;flex-shrink:0;font-size:.8125rem;color:var(--muted)}

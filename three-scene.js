@@ -93,8 +93,7 @@ export async function mountBingoScene(host){
     const light=new T.DirectionalLight(0xffffff,2.2);light.position.set(-300,700,900);scene.add(light);
     const shadowMaterial=new T.MeshBasicMaterial({color:'#667456',transparent:true,opacity:.18});
     const meshes=tiles.map((tile,index)=>{
-      const done=tile.classList.contains('completed')||tile.classList.contains('agreed')||tile.classList.contains('arrived');
-      const color=done?'#d6e6bd':tile.classList.contains('empty')?'#f1efe4':['#fffbed','#f4edcd','#eaf0de'][index%3];
+      const color=getComputedStyle(tile).getPropertyValue('--tile-color').trim()||'#fffbed';
       const mesh=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({color,roughness:.65,metalness:.03}));
       const shadow=new T.Mesh(new T.BufferGeometry(),shadowMaterial);scene.add(shadow,mesh);return {mesh,shadow};
     });
