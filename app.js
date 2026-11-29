@@ -2,12 +2,12 @@ import { LIFF_ID, taskCompletion } from './config.js?v=2.5.0';
 import { ApiClient } from './api-client.js?v=2.5.0';
 import { icon } from './icons.js?v=2.5.0';
 import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
-import { homeView, friendsView, invitationView, friendForm, friendDetail, taskProgressBar } from './views.js?v=2.5.0';
+import { homeView, friendsView, invitationView, friendForm, friendDetail, taskProgressBar } from './views.js?v=2.5.1';
 import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.5.0';
 import { invitationText, taskText, copyText, shareInvitation } from './share.js?v=2.2.7';
 import { csvString } from './csv.js?v=2.2.0';
 import { challengesView, challengeDetail } from './challenge-views.js?v=2.5.0';
-import { mountHomeScene, mountBingoScene } from './three-scene.js?v=2.3.0';
+import { mountBingoScene } from './three-scene.js?v=2.3.0';
 
 const state = { data:null, page:'home', busy:false, syncing:false, initialized:false, admin:null, adminTab:'overview' };
 state.cardAnimations = { complete: new Set() };
@@ -65,7 +65,7 @@ function render() {
   const generation=++sceneGeneration;sceneDisposers.forEach(dispose=>dispose());sceneDisposers=[];
   const views = { home:homeView, friends:friendsView, challenges:challengesView, invitation:invitationView };
   $('#pageContent').innerHTML = state.page === 'admin' ? state.admin ? adminView(state.admin,state.adminTab) : `<div class="loading-state">${icon('refresh')}<p>正在讀取管理資料…</p></div>` : views[state.page](state.data,state.cardAnimations);
-  const mounts=[mountHomeScene(document.querySelector('.home-hero .truck-art')),...Array.from(document.querySelectorAll('.challenge-grid,.board'),mountBingoScene)];
+  const mounts=Array.from(document.querySelectorAll('.challenge-grid,.board'),mountBingoScene);
   mounts.forEach(promise=>promise.then(dispose=>{if(generation===sceneGeneration)sceneDisposers.push(dispose);else dispose();}));
   state.cardAnimations = { complete: new Set() };
   document.querySelectorAll('.bottom-nav [data-page]').forEach(button => { const active = button.dataset.page === state.page; button.classList.toggle('active',active); if (active) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current'); });
@@ -164,7 +164,7 @@ function updateTaskDraft(form){
   const progress={prayer:Number(values.prayer),care:Number(values.care),invitation:Number(values.invitation),testimony:values.testimony==='true',agreed:values.agreed==='true'};
   for(const button of form.querySelectorAll('[data-task-count],[data-task-toggle]')){
     const key=button.dataset.taskCount||button.dataset.taskToggle,done=!!progress[key];
-    button.classList.toggle('is-done',done);button.setAttribute('aria-pressed',String(done));
+    button.classList.toggle('is-done',done);button.closest('.task-row')?.classList.toggle('is-done',done);button.setAttribute('aria-pressed',String(done));
   }
   const completion=taskCompletion(progress);
   $('#modal [data-task-progress]').innerHTML=taskProgressBar(completion);
