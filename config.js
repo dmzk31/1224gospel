@@ -1,4 +1,4 @@
-export const APP_VERSION = '2.3.0';
+export const APP_VERSION = '2.4.0';
 export const BINGO_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 export const LIFF_ID = '2012848185-W3rVtWAv';
 export const API_URL = 'https://script.google.com/macros/s/AKfycbzmkYVRBepPB_aojvY-XkBb7sWeE4ESKAwH3waJfMoR4lyZRSQ4c1aZtLfMhtMMzmmuLg/exec';
