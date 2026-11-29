@@ -4,7 +4,7 @@ import { icon } from './icons.js?v=2.2.0';
 import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
 import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.2.5';
 import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.2.5';
-import { invitationText, taskText, copyText, shareInvitation } from './share.js?v=2.2.6';
+import { invitationText, taskText, copyText, shareInvitation } from './share.js?v=2.2.7';
 import { csvString } from './csv.js?v=2.2.0';
 import { challengesView, challengeDetail } from './challenge-views.js?v=2.2.5';
 
