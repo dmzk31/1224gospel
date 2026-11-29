@@ -1,17 +1,19 @@
-import { LIFF_ID, STAGES } from './config.js?v=2.2.0';
-import { ApiClient } from './api-client.js?v=2.2.0';
+import { LIFF_ID, STAGES } from './config.js?v=2.3.0';
+import { ApiClient } from './api-client.js?v=2.3.0';
 import { icon } from './icons.js?v=2.2.0';
 import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
-import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.2.5';
-import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.2.5';
+import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.3.0';
+import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.3.0';
 import { invitationText, taskText, copyText, shareInvitation } from './share.js?v=2.2.7';
 import { csvString } from './csv.js?v=2.2.0';
-import { challengesView, challengeDetail } from './challenge-views.js?v=2.2.5';
+import { challengesView, challengeDetail } from './challenge-views.js?v=2.3.0';
+import { mountHomeScene, mountBingoScene } from './three-scene.js?v=2.3.0';
 
 const state = { data:null, page:'home', busy:false, syncing:false, initialized:false, admin:null, adminTab:'overview' };
 state.cardAnimations = { complete: new Set() };
 const api = new ApiClient(() => window.liff?.getIDToken());
 let pollTimer;
+let sceneGeneration=0,sceneDisposers=[];
 state.entryDate=null;
 state.pendingCountdown=null;
 
@@ -48,12 +50,11 @@ function applyData(data, animate = false) {
   $('#syncLabel').textContent = '已同步 ' + new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'}).format(new Date());
   render();
   if (animate && previous && previous.user.userId === data.user.userId) {
-    const gained = ['home','company','invitation'].find(key => data.lines[key].some(id => !previous.lines[key].includes(id)));
+    const gained = ['company','invitation'].find(key => data.lines[key].some(id => !previous.lines[key].includes(id)));
     if (data.stats.challenges === 9 && previous.stats.challenges < 9) celebrate('9項目標，全體達標！', '謝謝每一位，讓平安抵家。');
     else if ((data.groupLines||[]).some(id=>!(previous.groupLines||[]).includes(id))) celebrate('團體賓果連線了！','每個人的同行，一起連成祝福。');
     else if (gained) celebrate({home:'抵家連線完成！',company:'同行連線完成！',invitation:'邀約連線完成！'}[gained], '每一段同行，都值得珍惜。');
     else if (data.stats.challenges > previous.stats.challenges) celebrate('一起達成一項團體目標！', '你的行動，成為全體的祝福。');
-    else if (data.personalStats.arrived > previous.personalStats.arrived) celebrate('平安抵家，歡迎你！', '謝謝你陪朋友一起赴會。', 'home');
     else if (data.personalStats.agreed > previous.personalStats.agreed) celebrate('相約抵家，說好了！', '把這份期待，放在心上。', 'ticket');
     else if (data.personalStats.invited > previous.personalStats.invited) celebrate('邀你同行，心意送出了！', '把邀請，化成實際的一步。', 'envelope');
   }
@@ -61,8 +62,11 @@ function applyData(data, animate = false) {
 
 function render() {
   if (!state.data) return;
+  const generation=++sceneGeneration;sceneDisposers.forEach(dispose=>dispose());sceneDisposers=[];
   const views = { home:homeView, friends:friendsView, challenges:challengesView, invitation:invitationView };
   $('#pageContent').innerHTML = state.page === 'admin' ? state.admin ? adminView(state.admin,state.adminTab) : `<div class="loading-state">${icon('refresh')}<p>正在讀取管理資料…</p></div>` : views[state.page](state.data,state.cardAnimations);
+  const mounts=[mountHomeScene(document.querySelector('.home-hero .truck-art')),...Array.from(document.querySelectorAll('.challenge-grid,.board'),mountBingoScene)];
+  mounts.forEach(promise=>promise.then(dispose=>{if(generation===sceneGeneration)sceneDisposers.push(dispose);else dispose();}));
   state.cardAnimations = { complete: new Set() };
   document.querySelectorAll('.bottom-nav [data-page]').forEach(button => { const active = button.dataset.page === state.page; button.classList.toggle('active',active); if (active) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current'); });
   disableWrites(state.busy);
@@ -201,7 +205,7 @@ document.addEventListener('click',async event=>{
     const f=state.data.friends.find(f=>f.friendId===d.removeFriend);
     return confirmation('移除這位朋友？','移除「'+f.nickname+'」後，這一格會空出，統計與當前連線會重新計算。歷史行動紀錄會保留。',async()=>{await mutate('friend.remove',{friendId:f.friendId,confirm:true,expectedUpdatedAt:f.updatedAt},'已移除朋友，同行卡已更新。');closeModal();},'確認移除');
   }
-  if (d.personAction) return confirmation({prayer:'為他禱告',care:'見面關心',phone:'電話邀請',testimony:'分享見證',dinner:'邀請用餐'}[d.personAction]||'記錄同行行動','請確認已實際完成這項行動。',async()=>{await mutate('friend.action',{friendId:d.id,type:d.personAction},'已儲存。');showFriend(d.id);},'已完成，記錄行動');
+  if (d.personAction) return confirmation({prayer:'為他禱告',invitation:'發卡／當面邀約',joint:'配搭邀約',care:'見面關心',phone:'電話邀請',testimony:'分享見證',dinner:'邀請用餐'}[d.personAction]||'記錄同行行動',['invitation','phone','joint','dinner'].includes(d.personAction)?'確認已完成這次邀約，且尚未透過其他方式記錄同一次邀約。':'請確認已實際完成這項行動。',async()=>{await mutate('friend.action',{friendId:d.id,type:d.personAction},'已儲存。');showFriend(d.id);},'已完成，記錄行動');
   if (d.shareFriend) return share(d.shareFriend);
   if ('shareTask' in d) return share(null,'task');
   if ('share' in d) return share();
@@ -282,7 +286,7 @@ document.addEventListener('change',async event=>{
 async function exportStats() {
   await run(async()=>{
     const result=await api.request('admin.export');
-    const lines=[['參與者','福音對象紀錄','已邀請','已答應','已赴會','用餐','測試帳號'],...result.export.map(u=>[u.name,u.friends,u.invited,u.agreed,u.arrived,u.meals,u.isTest?'是':'否'])];
+    const lines=[['參與者','福音對象紀錄','已邀請','答應到會','用餐','測試帳號'],...result.export.map(u=>[u.name,u.friends,u.invited,u.agreed,u.meals,u.isTest?'是':'否'])];
     const url=URL.createObjectURL(new Blob([csvString(lines)],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download='平安抵家邀約統計.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('統計資料已匯出。');
   });
