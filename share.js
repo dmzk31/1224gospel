@@ -16,16 +16,15 @@ export function shareCard(event, kind = 'invitation') {
     contents:{
       type:'bubble',
       size:'giga',
-      hero:{type:'image',url:PUBLIC_ROOT+'assets/share-square-v1.png',size:'full',aspectRatio:'1:1',aspectMode:'fit',action:{type:'uri',label:task?'開始邀約任務':'查看聚會資訊',uri:task?TASK_URL:detailsUrl}},
-      body:{type:'box',layout:'vertical',paddingAll:'16px',paddingBottom:'0px',backgroundColor:'#FAF4E6',contents:[
-        {type:'text',text:task?'平安抵家｜邀約任務':event.theme+'｜聚會邀請',weight:'bold',size:'xl',color:'#314C40',wrap:true}
-      ]},
+      hero:{type:'image',url:PUBLIC_ROOT+(task?'assets/share-square-v1.png':'assets/invitation.jpg'),size:'full',aspectRatio:task?'1:1':'1240:1748',aspectMode:'fit',action:{type:'uri',label:task?'開始邀約任務':'查看聚會資訊',uri:task?TASK_URL:detailsUrl}},
+      ...(task?{body:{type:'box',layout:'vertical',paddingAll:'16px',paddingBottom:'0px',backgroundColor:'#FAF4E6',contents:[
+        {type:'text',text:'平安抵家｜邀約任務',weight:'bold',size:'xl',color:'#314C40',wrap:true}
+      ]}}:{}),
       footer:{type:'box',layout:'vertical',paddingAll:'16px',backgroundColor:'#FAF4E6',spacing:'sm',contents:task?[
         uriButton('開始邀約任務',TASK_URL,'primary'),
         uriButton('查看聚會資訊',detailsUrl,'link')
       ]:[
-        uriButton('聚會資訊',detailsUrl,'primary'),
-        uriButton('查看地點','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.location),'secondary')
+        uriButton('查看地點','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.location),'primary')
       ]}
     }
   };
