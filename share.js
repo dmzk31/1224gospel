@@ -9,25 +9,21 @@ export function taskText(event) {
 export function shareCard(event, kind = 'invitation') {
   const task = kind === 'task';
   const detailsUrl = PUBLIC_ROOT + 'invite.html';
-  const uriButton = (label, uri, style) => ({ type:'button', style, color:'#426b53', action:{type:'uri',label,uri} });
+  const uriButton = (label, uri, style) => ({ type:'button', style, height:'sm', ...(style==='primary'?{color:'#426b53'}:{}), action:{type:'uri',label,uri} });
   return {
     type:'flex',
     altText:task ? '平安抵家邀約任務｜一起邀人來赴會' : `${event.theme}｜${event.date.replaceAll('-','/')} 聚會邀請`,
     contents:{
       type:'bubble',
-      hero:{type:'image',url:PUBLIC_ROOT+'assets/invitation.jpg',size:'full',aspectRatio:'1240:1748',aspectMode:'fit',action:{type:'uri',label:'查看完整邀請卡',uri:detailsUrl}},
-      body:{type:'box',layout:'vertical',spacing:'md',backgroundColor:'#FAF4E6',contents:[
-        {type:'text',text:task?'平安抵家｜邀約任務':event.theme,weight:'bold',size:'xl',color:'#355545',wrap:true},
-        {type:'text',text:task?'一起邀人來赴會，從一位朋友開始。':event.tagline,size:'md',color:'#59645B',wrap:true},
-        {type:'text',text:`${event.date.replaceAll('-','/')}\n${event.mealTime} 用餐 · ${event.meetingTime} 聚會`,size:'sm',color:'#59645B',wrap:true},
-        ...(task?[]:[{type:'text',text:event.location,size:'sm',color:'#59645B',wrap:true}])
-      ]},
-      footer:{type:'box',layout:'vertical',spacing:'sm',backgroundColor:'#FAF4E6',contents:task?[
+      body:{type:'box',layout:'vertical',paddingAll:'0px',backgroundColor:'#FAF4E6',contents:[
+        {type:'image',url:PUBLIC_ROOT+'assets/share-square-v1.png',size:'full',aspectRatio:'1:1',aspectMode:'fit',action:{type:'uri',label:task?'開始邀約任務':'查看聚會資訊',uri:task?TASK_URL:detailsUrl}},
+        {type:'box',layout:'horizontal',position:'absolute',offsetBottom:'8px',offsetStart:'8px',offsetEnd:'8px',spacing:'sm',contents:task?[
         uriButton('開始邀約任務',TASK_URL,'primary'),
-        uriButton('查看聚會資訊',detailsUrl,'link')
+        uriButton('查看聚會資訊',detailsUrl,'secondary')
       ]:[
         uriButton('查看聚會資訊',detailsUrl,'primary'),
-        uriButton('查看地點','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.location),'link')
+        uriButton('查看地點','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.location),'secondary')
+      ]}
       ]}
     }
   };
