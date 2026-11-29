@@ -2,11 +2,11 @@ import { LIFF_ID, STAGES } from './config.js?v=2.2.0';
 import { ApiClient } from './api-client.js?v=2.2.0';
 import { icon } from './icons.js?v=2.2.0';
 import { $, esc, imageUrl, toast, modal, closeModal, formError, formErrorHtml, celebrate, formatTime } from './ui.js?v=2.2.0';
-import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.2.4';
-import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.2.4';
-import { invitationText, copyText, shareInvitation } from './share.js?v=2.2.0';
+import { homeView, friendsView, invitationView, friendForm, friendDetail } from './views.js?v=2.2.5';
+import { adminView, adminUserForm, adminCardForm, checkinList, contributionList } from './admin-ui.js?v=2.2.5';
+import { invitationText, taskText, copyText, shareInvitation } from './share.js?v=2.2.5';
 import { csvString } from './csv.js?v=2.2.0';
-import { challengesView, challengeDetail } from './challenge-views.js?v=2.2.4';
+import { challengesView, challengeDetail } from './challenge-views.js?v=2.2.5';
 
 const state = { data:null, page:'home', busy:false, syncing:false, initialized:false, admin:null, adminTab:'overview' };
 state.cardAnimations = { complete: new Set() };
@@ -165,12 +165,13 @@ function confirmation(title,copy,task,label = '確認') {
   $('#confirmAction').addEventListener('click',()=>run(task),{once:false});
 }
 
-async function share(friendId) {
+async function share(friendId,kind = 'invitation') {
   if (state.busy) return;
   await run(async()=>{
     let result;
-    try { result = await shareInvitation(state.data.event); }
-    catch { return modal(`<h2 id="modalTitle" class="modal-content-title">選擇其他分享方式</h2><p>這個環境暫時無法開啟 LINE 分享。你可以下載原圖，或複製聚會資訊後傳給朋友。</p><div class="stack"><a class="button" href="./assets/invitation.jpg" download="平安抵家正式邀請卡.jpg">下載邀請卡</a><button class="button secondary" data-copy-info>複製聚會資訊</button>${friendId?`<button class="text-button" data-confirm-share="${esc(friendId)}">我已使用其他方式實際送出</button>`:''}</div>`); }
+    try { result = await shareInvitation(state.data.event,kind); }
+    catch { return modal(kind==='task'?`<h2 id="modalTitle" class="modal-content-title">暫時無法分享圖卡</h2><p>請從 LINE 開啟邀約任務後再試一次，或先複製任務連結分享。</p><button class="button full" data-copy-task>複製任務連結</button>`:`<h2 id="modalTitle" class="modal-content-title">選擇其他分享方式</h2><p>這個環境暫時無法開啟 LINE 分享。你可以下載原圖，或複製聚會資訊後傳給朋友。</p><div class="stack"><a class="button" href="./assets/invitation.jpg" download="平安抵家正式邀請卡.jpg">下載邀請卡</a><button class="button secondary" data-copy-info>複製聚會資訊</button>${friendId?`<button class="text-button" data-confirm-share="${esc(friendId)}">我已使用其他方式實際送出</button>`:''}</div>`); }
+    if (kind==='task') return toast(result==='cancelled'?'已取消分享。':result==='sent'?'分享已完成。':'任務連結已複製，可貼到 LINE 分享。');
     if (result==='cancelled') return toast('已取消分享，沒有記錄邀請行動。');
     if (friendId && result==='sent') {
       confirmation('是否已實際送出邀請？','分享視窗已完成。請確認你已把這張邀請卡送給這位朋友，才記錄邀約行動。',async()=>{await mutate('friend.action',{friendId,type:'share'},'已記錄邀請行動。');closeModal();},'已送出，記錄邀請');
@@ -202,9 +203,11 @@ document.addEventListener('click',async event=>{
   }
   if (d.personAction) return confirmation({prayer:'為他禱告',care:'見面關心',phone:'電話邀請',testimony:'分享見證',dinner:'邀請用餐'}[d.personAction]||'記錄同行行動','請確認已實際完成這項行動。',async()=>{await mutate('friend.action',{friendId:d.id,type:d.personAction},'已儲存。');showFriend(d.id);},'已完成，記錄行動');
   if (d.shareFriend) return share(d.shareFriend);
+  if ('shareTask' in d) return share(null,'task');
   if ('share' in d) return share();
   if (d.confirmShare) return confirmation('確認已實際送出','確認已把正式邀請卡送給這位朋友後，才會記錄邀約行動。',async()=>{await mutate('friend.action',{friendId:d.confirmShare,type:'share'},'已記錄邀請行動。');closeModal();},'確認已送出');
   if ('copyInfo' in d) { try { await copyText(invitationText(state.data.event)); toast('聚會資訊已複製。'); } catch(error){toast(error.message);} return; }
+  if ('copyTask' in d) { try { await copyText(taskText(state.data.event)); toast('任務連結已複製。'); } catch(error){toast(error.message);} return; }
   if ('zoomPoster' in d) return modal('<h2 id="modalTitle" class="hint">平安抵家正式邀請卡</h2><img class="dialog-poster" src="./assets/invitation.jpg" alt="完整正式邀請卡">',true);
   if (d.challenge) {
     const card=state.data.challenges.find(c=>c.challengeId===d.challenge);
