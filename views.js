@@ -1,10 +1,10 @@
 import { STAGES, RELATIONSHIPS, ACTION_LABELS, BINGO_LINES } from './config.js?v=2.2.0';
-import { groupBoardHtml } from './challenge-views.js?v=2.2.3';
+import { groupBoardHtml } from './challenge-views.js?v=2.2.4';
 import { icon } from './icons.js?v=2.2.0';
 import { esc, imageUrl, formatTime, eventDetails, formErrorHtml } from './ui.js?v=2.2.0';
 
 export function statsHtml(stats, admin = false) {
-  const metrics = [['participants','參與人數'],['friends','福音對象紀錄'],['invited','已邀請'],['agreed','已答應'],['arrived','實際赴會']];
+  const metrics = [['participants','一起邀約的弟兄姊妹'],['friends','福音對象紀錄'],['invited','已邀請'],['agreed','已答應'],['arrived','實際赴會']];
   if (admin) metrics.push(['meals','確認用餐'],['challenges','目標達標']);
   return `<div class="stats-grid">${metrics.map(([key,label]) => `<div class="stat"><strong>${Number(stats[key]) || 0}</strong><span>${label}</span></div>`).join('')}</div><p class="records-note">統計為邀約紀錄；不同參與者可能邀請同一位朋友，不代表不重複的實際人數。</p>`;
 }
