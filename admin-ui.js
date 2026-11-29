@@ -1,5 +1,5 @@
 import { STAGES } from './config.js?v=2.2.0';
-import { statsHtml } from './views.js?v=2.2.4';
+import { statsHtml } from './views.js?v=2.2.5';
 import { esc, formatTime, formErrorHtml } from './ui.js?v=2.2.0';
 
 export function adminView(admin, tab = 'overview') {
