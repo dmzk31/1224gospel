@@ -9,21 +9,23 @@ export function taskText(event) {
 export function shareCard(event, kind = 'invitation') {
   const task = kind === 'task';
   const detailsUrl = PUBLIC_ROOT + 'invite.html';
-  const uriButton = (label, uri, style) => ({ type:'button', style, height:'sm', ...(style==='primary'?{color:'#426b53'}:{}), action:{type:'uri',label,uri} });
+  const uriButton = (label, uri, style) => ({ type:'button', style, height:'md', ...(style==='primary'?{color:'#426b53'}:{}), action:{type:'uri',label,uri} });
   return {
     type:'flex',
     altText:task ? '平安抵家邀約任務｜一起邀人來赴會' : `${event.theme}｜${event.date.replaceAll('-','/')} 聚會邀請`,
     contents:{
       type:'bubble',
-      body:{type:'box',layout:'vertical',paddingAll:'0px',backgroundColor:'#FAF4E6',contents:[
-        {type:'image',url:PUBLIC_ROOT+'assets/share-square-v1.png',size:'full',aspectRatio:'1:1',aspectMode:'fit',action:{type:'uri',label:task?'開始邀約任務':'查看聚會資訊',uri:task?TASK_URL:detailsUrl}},
-        {type:'box',layout:'horizontal',position:'absolute',offsetBottom:'8px',offsetStart:'8px',offsetEnd:'8px',spacing:'sm',contents:task?[
-        uriButton('開始任務',TASK_URL,'primary'),
-        uriButton('聚會資訊',detailsUrl,'secondary')
+      size:'giga',
+      hero:{type:'image',url:PUBLIC_ROOT+'assets/share-square-v1.png',size:'full',aspectRatio:'1:1',aspectMode:'fit',action:{type:'uri',label:task?'開始邀約任務':'查看聚會資訊',uri:task?TASK_URL:detailsUrl}},
+      body:{type:'box',layout:'vertical',paddingAll:'16px',paddingBottom:'0px',backgroundColor:'#FAF4E6',contents:[
+        {type:'text',text:task?'平安抵家｜邀約任務':event.theme+'｜聚會邀請',weight:'bold',size:'xl',color:'#314C40',wrap:true}
+      ]},
+      footer:{type:'box',layout:'vertical',paddingAll:'16px',backgroundColor:'#FAF4E6',spacing:'sm',contents:task?[
+        uriButton('開始邀約任務',TASK_URL,'primary'),
+        uriButton('查看聚會資訊',detailsUrl,'link')
       ]:[
         uriButton('聚會資訊',detailsUrl,'primary'),
         uriButton('查看地點','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(event.location),'secondary')
-      ]}
       ]}
     }
   };
